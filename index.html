@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lector bilingüe · Audiolibro con traducción al castellano · d3magindesign</title>
+<meta name="description" content="Carga un PDF en inglés u otro idioma, escúchalo como audiolibro en su idioma original y lee su traducción al castellano con la explicación del uso del texto y su contexto.">
+<meta name="author" content="Mg. Mario Quiroz Martínez">
+<meta name="brand" content="d3magindesign">
+<meta property="og:title" content="Lector bilingüe · d3magindesign">
+<meta property="og:description" content="Audiolibro en el idioma original, traducción al castellano y explicación del uso y el contexto del texto.">
+<meta name="theme-color" content="#f4f1ea">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23a3472f'/%3E%3Ctext x='31' y='43' font-family='Georgia,serif' font-style='italic' font-size='30' text-anchor='middle' fill='%23f4f1ea'%3Ed3%3C/text%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/newsreader@5/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/geist-sans@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="css/lector.css">
+<script>
+  (function () {
+    try {
+      var s = JSON.parse(localStorage.getItem('d3lb:ajustes') || '{}');
+      var t = s.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = t;
+    } catch (e) { document.documentElement.dataset.theme = 'light'; }
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#lector">Saltar al lector</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Inicio">
+      <span class="brand-mark" aria-hidden="true">d3</span>
+      <span>Lector bilingüe<small>d3magindesign · audiolibro y traducción</small></span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#lector">Lector</a>
+      <a href="#como">Cómo funciona</a>
+      <a href="#motores">Motores</a>
+      <a href="#edicion">Edición bilingüe</a>
+      <a href="#privacidad">Privacidad</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn btn-quiet btn-icon" id="btn-keys" type="button" aria-label="Atajos de teclado" title="Atajos de teclado (?)"><i class="ph ph-keyboard"></i></button>
+      <button class="btn btn-quiet btn-icon" id="btn-theme" type="button" aria-label="Cambiar tema claro u oscuro" title="Tema"><i class="ph ph-moon"></i></button>
+      <button class="btn btn-icon" id="btn-settings" type="button" aria-label="Ajustes de traducción y lectura" title="Ajustes"><i class="ph ph-sliders-horizontal"></i></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- Hero -->
+  <section class="hero" id="inicio">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow"><span></span>d3magindesign · Audiolibro bilingüe</div>
+        <h1 class="display">Escucha el libro en su idioma, <span class="es">compréndelo en castellano.</span></h1>
+        <p class="lede">Carga un PDF en inglés, francés, alemán u otro idioma. El lector lo narra con una voz nativa, oración por oración, y un cuadro de diálogo muestra la traducción al castellano junto con la explicación de cómo se usa el texto y en qué contexto aparece.</p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" type="button" id="hero-open"><i class="ph ph-file-pdf"></i>Cargar un PDF</button>
+          <button class="btn" type="button" id="hero-sample"><i class="ph ph-book-open-text"></i>Probar con un ejemplo</button>
+        </div>
+        <ul class="hero-facts">
+          <li><b>21 idiomas</b>para leer en voz alta</li>
+          <li><b>3 motores</b>Google, MyMemory o IA</li>
+          <li><b>0 instalación</b>todo ocurre en el navegador</li>
+        </ul>
+      </div>
+      <figure class="specimen" aria-label="Ejemplo de traducción con explicación">
+        <div class="spec-row"><span class="spec-tag">Original · EN</span><p>…tired of sitting by her sister on the <mark>bank</mark>, and of having nothing to do…</p></div>
+        <div class="spec-row es"><span class="spec-tag">Castellano</span><p>…cansada de estar sentada junto a su hermana en la <mark>orilla</mark>, sin nada que hacer…</p></div>
+        <div class="spec-row use"><span class="spec-tag">Uso</span><p>«Bank» significa aquí <b>orilla</b> de un río, no «banco»: lo indica la escena al aire libre. El párrafo narra en pasado y abre el relato con el aburrimiento de Alice.</p></div>
+        <div class="mini-player" aria-hidden="true">
+          <span class="pbtn"><i class="ph-fill ph-play"></i></span>
+          <span class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span>en-GB · 1.0×</span>
+        </div>
+        <figcaption class="sr">Lewis Carroll, Alice’s Adventures in Wonderland (1865), dominio público.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 01 Lector -->
+  <section class="sec" id="lector" aria-labelledby="lector-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="sec-num">01 · Lector</span><h2 id="lector-h">Abre el libro y escúchalo</h2></div>
+        <p>Pulsa un párrafo para empezar a escucharlo desde ahí. Selecciona una palabra o una frase para ver su traducción, sus otros sentidos y cómo funciona en ese pasaje. El cuadro de diálogo sigue la lectura.</p>
+      </div>
+
+      <div class="ws" id="ws">
+        <div class="toolbar">
+          <button class="btn btn-primary" type="button" id="btn-open"><i class="ph ph-file-pdf"></i>Cargar PDF</button>
+          <input type="file" id="file" accept="application/pdf,.pdf,.txt,.md,text/plain,text/markdown" hidden>
+          <span class="tb-sep" aria-hidden="true"></span>
+          <label class="fld">Idioma <select id="sel-lang" aria-label="Idioma del libro"></select></label>
+          <label class="fld">Voz <select id="sel-voice" aria-label="Voz de lectura del idioma original"></select></label>
+          <div class="seg" role="group" aria-label="Vista del texto">
+            <button type="button" data-view="original" aria-pressed="true" title="Solo el texto original"><i class="ph ph-text-aa"></i>Original</button>
+            <button type="button" data-view="inter" aria-pressed="false" title="Traducción debajo de cada párrafo"><i class="ph ph-rows"></i>Intercalada</button>
+            <button type="button" data-view="side" aria-pressed="false" title="Original y traducción en dos columnas"><i class="ph ph-columns"></i>Lado a lado</button>
+          </div>
+          <div class="seg" role="group" aria-label="Ayudas de vocabulario">
+            <button type="button" id="btn-kw" aria-pressed="true" title="Subrayar las palabras clave de cada párrafo (K)"><i class="ph ph-highlighter"></i>Claves</button>
+            <button type="button" id="btn-hover" aria-pressed="true" title="Explicar la palabra que señalas con el ratón: significado y pronunciación"><i class="ph ph-cursor-click"></i>Al señalar</button>
+          </div>
+          <span class="tb-grow"></span>
+          <div class="status" id="status" aria-live="polite"><span class="dot"></span><span id="status-text">Sin libro cargado</span></div>
+        </div>
+
+        <div class="ws-body">
+          <aside class="side" id="side" aria-label="Información del libro">
+            <div id="side-empty" class="note" style="border-left-color:var(--accent)"><b>Aún no hay libro</b>Carga un PDF, un .txt o un .md, o prueba con uno de los ejemplos de dominio público.</div>
+            <div class="book-card" id="book-card" hidden>
+              <b id="bk-title">—</b>
+              <dl>
+                <dt>Páginas</dt><dd id="bk-pages">—</dd>
+                <dt>Párrafos</dt><dd id="bk-pars">—</dd>
+                <dt>Idioma</dt><dd id="bk-lang">—</dd>
+                <dt>Limpieza</dt><dd id="bk-clean">—</dd>
+              </dl>
+            </div>
+            <div id="pv-wrap" hidden>
+              <h4>Página original</h4>
+              <div class="preview"><canvas id="pv-canvas" aria-label="Vista previa de la página actual del PDF"></canvas></div>
+              <div class="pv-cap" id="pv-cap">—</div>
+            </div>
+            <div class="note" id="ocr-box" hidden>
+              <b>Páginas escaneadas</b>
+              <span id="ocr-text">Algunas páginas no tienen capa de texto.</span>
+              <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+                <button class="btn btn-sm" type="button" id="btn-ocr"><i class="ph ph-scan"></i>Reconocer texto (OCR)</button>
+                <div class="progress" id="ocr-progress" hidden><i></i></div>
+              </div>
+            </div>
+            <div id="toc-wrap" hidden>
+              <h4>Contenido</h4>
+              <nav class="toc" id="toc" aria-label="Contenido del libro"></nav>
+            </div>
+          </aside>
+
+          <div class="reader" id="reader" tabindex="-1">
+            <div class="drop" id="drop">
+              <div>
+                <i class="ph ph-file-arrow-up big" aria-hidden="true"></i>
+                <h3>Suelta aquí tu PDF</h3>
+                <p>También acepta .txt y .md. El texto se extrae en tu navegador; solo los fragmentos que traduces se envían al motor que elijas.</p>
+                <div class="row">
+                  <button class="btn btn-primary" type="button" id="drop-open"><i class="ph ph-folder-open"></i>Elegir archivo</button>
+                  <button class="btn" type="button" data-sample="en"><i class="ph ph-book-open"></i>Ejemplo en inglés</button>
+                  <button class="btn" type="button" data-sample="fr"><i class="ph ph-book-open"></i>Ejemplo en francés</button>
+                </div>
+                <small>Ejemplos de dominio público: Lewis Carroll (1865) y Jules Verne (1872). Se generan como PDF con jsPDF y pasan por el mismo proceso que tu archivo.</small>
+              </div>
+            </div>
+            <article class="book v-original" id="book" hidden lang="en"></article>
+          </div>
+        </div>
+
+        <div class="player" id="player">
+          <div class="transport">
+            <button class="btn btn-quiet btn-icon" type="button" id="btn-prev" aria-label="Párrafo anterior" title="Párrafo anterior (←)"><i class="ph ph-skip-back"></i></button>
+            <button class="play" type="button" id="btn-play" aria-label="Reproducir" title="Reproducir o pausar (espacio)" disabled><i class="ph-fill ph-play" id="play-ico"></i></button>
+            <button class="btn btn-quiet btn-icon" type="button" id="btn-next" aria-label="Párrafo siguiente" title="Párrafo siguiente (→)"><i class="ph ph-skip-forward"></i></button>
+            <button class="btn btn-quiet btn-icon" type="button" id="btn-stop" aria-label="Detener" title="Detener"><i class="ph ph-stop"></i></button>
+          </div>
+          <div class="track">
+            <div class="track-top"><span class="speaking-dot" aria-hidden="true"><i></i><i></i><i></i></span><b id="trk-title">Sin lectura</b><span id="trk-pos">0 / 0</span></div>
+            <input type="range" id="seek" min="0" max="0" value="0" step="1" aria-label="Posición en el libro (párrafo)">
+          </div>
+          <div class="player-opts">
+            <label class="rate" title="Velocidad de lectura">Velocidad <input type="range" id="rate" min="0.6" max="1.8" step="0.05" value="1" aria-label="Velocidad de lectura"><output id="rate-out">1.0×</output></label>
+            <label class="fld">Escuchar
+              <select id="sel-mode" aria-label="Qué se lee en voz alta">
+                <option value="orig">Solo original</option>
+                <option value="both">Original y castellano</option>
+                <option value="es">Solo castellano</option>
+              </select>
+            </label>
+            <button class="btn btn-es btn-sm" type="button" id="btn-dlg" aria-controls="tdlg" aria-expanded="false"><i class="ph ph-translate"></i>Traducción</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 Cómo funciona -->
+  <section class="sec sec-alt" id="como" aria-labelledby="como-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="sec-num">02 · Cómo funciona</span><h2 id="como-h">Del PDF a la comprensión, en cinco pasos</h2></div>
+        <p>El flujo toma ideas de <a href="https://github.com/Mario55666/bilingual_book_maker" target="_blank" rel="noopener">bilingual_book_maker</a>: limpiar el PDF antes de traducir, conservar el contexto de lo ya leído, fijar los términos con un glosario y entregar una edición bilingüe. Aquí ocurre en el navegador, párrafo a párrafo, mientras escuchas.</p>
+      </div>
+      <ol class="steps">
+        <li><i class="ph ph-file-text"></i><h3>Carga y limpieza</h3><p>Extrae el texto, rearma los párrafos, une las palabras cortadas con guion y retira encabezados y números de página repetidos. Si una página es una imagen escaneada, ofrece OCR.</p><span class="tech">PDF.js · Tesseract.js</span></li>
+        <li><i class="ph ph-globe-hemisphere-west"></i><h3>Idioma</h3><p>Detecta el idioma por su sistema de escritura y sus palabras más frecuentes, y elige una voz nativa. Puedes corregir ambos.</p><span class="tech">Detección local</span></li>
+        <li><i class="ph ph-speaker-high"></i><h3>Lectura en voz alta</h3><p>Narra oración por oración con la voz del idioma original y resalta la palabra que suena. Puede alternar con la versión en castellano.</p><span class="tech">Web Speech API</span></li>
+        <li><i class="ph ph-translate"></i><h3>Traducción alineada</h3><p>Traduce cada párrafo y alinea sus oraciones con el audio. El glosario mantiene estables los nombres y términos de todo el libro.</p><span class="tech">Google · MyMemory · IA</span></li>
+        <li><i class="ph ph-lightbulb"></i><h3>Uso y contexto</h3><p>Explica la función del párrafo y su registro, y subraya sus palabras clave: al señalarlas con el ratón da su significado literal, su sentido en el pasaje y su pronunciación (AFI, sílabas y audio).</p><span class="tech">Análisis local · Free Dictionary · IA opcional</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 03 Motores -->
+  <section class="sec" id="motores" aria-labelledby="motores-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="sec-num">03 · Motores</span><h2 id="motores-h">Elige quién traduce</h2></div>
+        <p>Los tres motores entregan el castellano en el mismo cuadro de diálogo. La explicación local del uso y el contexto funciona con cualquiera; con un modelo de IA se suma un análisis redactado y un resumen de sesión, como el modo <code class="inl">--use_context session</code> de bilingual_book_maker.</p>
+      </div>
+      <div class="cards">
+        <article class="card" data-engine-card="google">
+          <header><i class="ph ph-google-logo"></i><h3>Google</h3></header>
+          <p>Traducción automática gratuita. Devuelve las oraciones alineadas, otras formas de decirlo y el diccionario de cada palabra.</p>
+          <dl><dt>Envía</dt><dd>El párrafo que lees</dd><dt>Límites</dt><dd>Uso razonable; sin clave</dd><dt>Ideal</dt><dd>Lectura continua</dd></dl>
+          <button class="btn btn-sm" type="button" data-use-engine="google"><i class="ph ph-check"></i>Usar Google</button>
+        </article>
+        <article class="card" data-engine-card="mymemory">
+          <header><i class="ph ph-database"></i><h3>MyMemory</h3></header>
+          <p>Memoria de traducción con aportes humanos, la misma que usa Aula Directa. Muestra cómo otras personas tradujeron frases parecidas.</p>
+          <dl><dt>Envía</dt><dd>Cada oración (máx. 500 bytes)</dd><dt>Límites</dt><dd>~5000 caracteres al día por equipo</dd><dt>Ideal</dt><dd>Frases y expresiones</dd></dl>
+          <button class="btn btn-sm" type="button" data-use-engine="mymemory"><i class="ph ph-check"></i>Usar MyMemory</button>
+        </article>
+        <article class="card es" data-engine-card="ia">
+          <header><i class="ph ph-sparkle"></i><h3>Modelo de IA</h3></header>
+          <p>Claude, Gemini, cualquier API compatible con OpenAI u Ollama en tu equipo. Traduce con el glosario y el resumen de lo leído, y redacta la explicación.</p>
+          <dl><dt>Envía</dt><dd>Párrafo, anterior, glosario y resumen</dd><dt>Límites</dt><dd>Los de tu cuenta o tu equipo</dd><dt>Ideal</dt><dd>Estudio a fondo</dd></dl>
+          <button class="btn btn-sm btn-es" type="button" id="btn-engine-cfg"><i class="ph ph-gear"></i>Configurar IA</button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Edición bilingüe -->
+  <section class="sec sec-alt" id="edicion" aria-labelledby="edicion-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="sec-num">04 · Edición bilingüe</span><h2 id="edicion-h">Lleva el libro a una edición bilingüe</h2></div>
+        <p>Exporta lo traducido con los dos diseños de bilingual_book_maker, «arriba y abajo» y «lado a lado», o prepara el comando para que ese programa traduzca el libro completo y genere el EPUB bilingüe.</p>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h3>Exportar desde el lector</h3>
+          <p>Incluye los párrafos ya traducidos. Para traducir el resto de una vez, usa «Traducir todo el libro».</p>
+          <div class="btn-grid">
+            <button class="btn" type="button" data-export="html-inter"><i class="ph ph-rows"></i>HTML intercalado</button>
+            <button class="btn" type="button" data-export="html-side"><i class="ph ph-columns"></i>HTML lado a lado</button>
+            <button class="btn" type="button" data-export="pdf-inter"><i class="ph ph-file-pdf"></i>PDF bilingüe</button>
+            <button class="btn" type="button" data-export="pdf-side"><i class="ph ph-file-pdf"></i>PDF en dos columnas</button>
+            <button class="btn" type="button" data-export="md"><i class="ph ph-markdown-logo"></i>Markdown</button>
+            <button class="btn" type="button" data-export="glossary"><i class="ph ph-list-bullets"></i>Glosario .txt</button>
+          </div>
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary" type="button" id="btn-trall"><i class="ph ph-lightning"></i>Traducir todo el libro</button>
+              <button class="btn" type="button" id="btn-trall-stop" hidden><i class="ph ph-stop"></i>Detener</button>
+            </div>
+            <div class="progress" id="trall-progress" hidden><i></i></div>
+            <p class="hint" id="trall-text">Sin libro cargado.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Comando para bilingual_book_maker</h3>
+          <p>Se arma con el archivo y el motor elegidos. El glosario exportado usa el formato <code class="inl">término → traducción # nota</code> que acepta <code class="inl">--glossary</code>.</p>
+          <div class="checks">
+            <label><input type="checkbox" id="cmd-test" checked> Solo una prueba (<code class="inl">--test</code>)</label>
+            <label><input type="checkbox" id="cmd-glo"> Usar el glosario</label>
+            <label><input type="checkbox" id="cmd-gauto"> Aprender glosario (<code class="inl">--glossary-auto on</code>)</label>
+          </div>
+          <div class="cmd"><code id="cmd-text">python make_book.py --book_name "libro.pdf" --language es --api_format google --test</code><button class="btn btn-sm" type="button" id="btn-cmd-copy" aria-label="Copiar comando"><i class="ph ph-copy"></i></button></div>
+          <table class="map" aria-label="Correspondencia entre el lector y bilingual_book_maker">
+            <tr><td>Glosario del lector</td><td><code class="inl">--glossary glosario.txt</code>: fija nombres y términos en todo el libro.</td></tr>
+            <tr><td>Resumen de sesión (IA)</td><td><code class="inl">--use_context session</code>: conserva el contexto de lo traducido.</td></tr>
+            <tr><td>Limpieza del PDF</td><td>La ruta PDF del programa retira encabezados y pies repetidos antes de traducir.</td></tr>
+            <tr><td>Resultado</td><td><code class="inl">libro_bilingual.epub</code> junto al archivo original.</td></tr>
+          </table>
+          <p class="hint" style="margin-top:10px">Instalación: <code class="inl">pip install -U bbook_maker</code> o clona el repositorio y ejecuta <code class="inl">pip install -r requirements.txt</code>. La clave de la IA se lee de la variable <code class="inl">BBM_KEY</code>; no se escribe en el comando.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Privacidad -->
+  <section class="sec" id="privacidad" aria-labelledby="priv-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="sec-num">05 · Privacidad y derechos</span><h2 id="priv-h">Qué sale de tu equipo</h2></div>
+        <p>El libro no se sube a ningún servidor de d3magindesign. Lo que se envía depende del motor que elijas, y solo es el fragmento que se traduce o se consulta.</p>
+      </div>
+      <div class="cols3">
+        <div class="panel"><h3><i class="ph ph-house-line"></i>Queda en tu equipo</h3><ul><li>El PDF y su texto completo.</li><li>La lectura en voz alta (voces del sistema o del navegador).</li><li>La explicación local de uso y contexto.</li><li>Tu progreso, glosario y ajustes (almacenamiento del navegador).</li></ul></div>
+        <div class="panel"><h3><i class="ph ph-paper-plane-tilt"></i>Se envía</h3><ul><li>El párrafo que se traduce, al motor elegido.</li><li>La palabra o frase que consultas o señalas con el ratón, al diccionario de Google, a MyMemory y, para la pronunciación, a Free Dictionary API y Wiktionary (puedes desactivarlo en Ajustes).</li><li>Con IA: el párrafo, el anterior, los términos del glosario y el resumen.</li><li>Las voces «en línea» de Edge o Chrome procesan el audio en la nube.</li></ul></div>
+        <div class="panel"><h3><i class="ph ph-scales"></i>Derechos de autor</h3><ul><li>Usa obras de dominio público, con licencia que lo permita o sobre las que tengas derechos.</li><li>La traducción es un apoyo de estudio; no sustituye una edición autorizada.</li><li>Es el mismo criterio del <a href="https://github.com/Mario55666/bilingual_book_maker/blob/main/disclaimer.md" target="_blank" rel="noopener">aviso de bilingual_book_maker</a>.</li></ul></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="sign"><b>Mg. Mario Quiroz Martínez</b><span>Lector bilingüe · d3magindesign · 2026</span></div>
+    <nav aria-label="Enlaces y créditos">
+      <a href="https://github.com/Mario55666/bilingual_book_maker" target="_blank" rel="noopener">bilingual_book_maker</a>
+      <a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener">PDF.js</a>
+      <a href="https://developer.mozilla.org/es/docs/Web/API/Web_Speech_API" target="_blank" rel="noopener">Web Speech API</a>
+      <a href="https://mymemory.translated.net/" target="_blank" rel="noopener">MyMemory</a>
+      <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener">Free Dictionary API</a>
+      <a href="https://en.wiktionary.org/" target="_blank" rel="noopener">Wiktionary</a>
+      <a href="#privacidad">Privacidad</a>
+    </nav>
+  </div>
+</footer>
+
+<!-- Cuadro de diálogo de traducción (no modal, flotante) -->
+<div class="tdlg" id="tdlg" role="dialog" aria-modal="false" aria-labelledby="tdlg-title" hidden>
+  <div class="tdlg-head" id="tdlg-head">
+    <span class="ico" aria-hidden="true"><i class="ph ph-translate"></i></span>
+    <h3 id="tdlg-title">Traducción al castellano<small id="tdlg-sub">Elige un párrafo</small></h3>
+    <span class="badge" id="tdlg-engine">Google</span>
+    <button class="btn btn-quiet btn-icon" type="button" id="tdlg-min" aria-label="Minimizar el cuadro" title="Minimizar"><i class="ph ph-minus"></i></button>
+    <button class="btn btn-quiet btn-icon" type="button" id="tdlg-close" aria-label="Cerrar el cuadro" title="Cerrar (T)"><i class="ph ph-x"></i></button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Contenido del cuadro">
+    <button role="tab" type="button" id="tab-tr" aria-controls="tp-tr" aria-selected="true" data-tab="tr"><i class="ph ph-translate"></i>Traducción</button>
+    <button role="tab" type="button" id="tab-ctx" aria-controls="tp-ctx" aria-selected="false" data-tab="ctx" tabindex="-1"><i class="ph ph-lightbulb"></i>Uso y contexto</button>
+    <button role="tab" type="button" id="tab-word" aria-controls="tp-word" aria-selected="false" data-tab="word" tabindex="-1"><i class="ph ph-highlighter"></i>Palabras</button>
+    <button role="tab" type="button" id="tab-glo" aria-controls="tp-glo" aria-selected="false" data-tab="glo" tabindex="-1"><i class="ph ph-list-bullets"></i>Glosario <span class="cnt" id="glo-count">0</span></button>
+  </div>
+  <div class="tdlg-body">
+    <section role="tabpanel" id="tp-tr" aria-labelledby="tab-tr"><div class="empty"><i class="ph ph-hand-pointing"></i>Pulsa un párrafo o inicia la lectura.</div></section>
+    <section role="tabpanel" id="tp-ctx" aria-labelledby="tab-ctx" hidden></section>
+    <section role="tabpanel" id="tp-word" aria-labelledby="tab-word" hidden><div class="empty"><i class="ph ph-cursor-text"></i>Carga un libro: aquí verás las palabras clave de cada párrafo, con su significado literal, su sentido en el pasaje y su pronunciación. También puedes señalar una palabra con el ratón o hacer doble clic sobre ella.</div></section>
+    <section role="tabpanel" id="tp-glo" aria-labelledby="tab-glo" hidden></section>
+  </div>
+  <div class="tdlg-foot" id="tdlg-foot">
+    <button class="btn btn-quiet btn-icon btn-sm" type="button" id="btn-dprev" aria-label="Párrafo anterior"><i class="ph ph-caret-left"></i></button>
+    <button class="btn btn-quiet btn-icon btn-sm" type="button" id="btn-dnext" aria-label="Párrafo siguiente"><i class="ph ph-caret-right"></i></button>
+    <button class="btn btn-sm btn-es" type="button" id="btn-say-es" title="Escuchar la traducción en castellano (E)"><i class="ph ph-speaker-high"></i>Castellano</button>
+    <button class="btn btn-sm" type="button" id="btn-say-src" title="Escuchar el párrafo en su idioma original"><i class="ph ph-speaker-simple-high"></i>Original</button>
+    <span class="tb-grow"></span>
+    <button class="btn btn-quiet btn-icon btn-sm" type="button" id="btn-copy-tr" aria-label="Copiar la traducción" title="Copiar"><i class="ph ph-copy"></i></button>
+    <button class="btn btn-quiet btn-icon btn-sm" type="button" id="btn-retr" aria-label="Volver a traducir este párrafo" title="Volver a traducir"><i class="ph ph-arrow-clockwise"></i></button>
+  </div>
+</div>
+
+<!-- Tarjeta de la palabra señalada con el ratón -->
+<div class="hovercard" id="hovercard" role="dialog" aria-label="Explicación de la palabra" aria-live="polite" hidden></div>
+
+<!-- Menú de selección -->
+<div class="selpop" id="selpop" role="toolbar" aria-label="Acciones sobre la selección" hidden>
+  <button type="button" data-act="explain"><i class="ph ph-magnifying-glass"></i>Traducir y explicar</button>
+  <button type="button" data-act="say"><i class="ph ph-speaker-high"></i>Escuchar</button>
+  <button type="button" data-act="glo"><i class="ph ph-push-pin"></i>Al glosario</button>
+</div>
+
+<!-- Ajustes -->
+<dialog class="modal" id="dlg-settings" aria-labelledby="set-h">
+  <form method="dialog" id="frm-settings">
+    <div class="dlg-head"><h3 id="set-h">Ajustes</h3><button class="btn btn-quiet btn-icon" type="button" data-close aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
+    <div class="dlg-body">
+      <fieldset>
+        <legend>Motor de traducción</legend>
+        <div class="engines">
+          <label><input type="radio" name="engine" value="google"><b><i class="ph ph-google-logo"></i>Google</b>Gratis, oraciones alineadas</label>
+          <label><input type="radio" name="engine" value="mymemory"><b><i class="ph ph-database"></i>MyMemory</b>Memorias humanas, cuota diaria</label>
+          <label><input type="radio" name="engine" value="ia"><b><i class="ph ph-sparkle"></i>IA</b>Con contexto y explicación</label>
+        </div>
+      </fieldset>
+      <fieldset id="ia-fs">
+        <legend>Modelo de IA</legend>
+        <div class="frm">
+          <label for="ia-provider">Proveedor</label>
+          <select id="ia-provider">
+            <option value="anthropic">Anthropic · Claude</option>
+            <option value="openai">Compatible con OpenAI (OpenAI, OpenRouter, Groq, OmniRoute…)</option>
+            <option value="gemini">Google · Gemini</option>
+            <option value="ollama">Ollama en este equipo</option>
+          </select>
+          <label for="ia-base">URL base</label>
+          <input type="url" id="ia-base" placeholder="https://api.openai.com/v1" autocomplete="off">
+          <label for="ia-model">Modelo</label>
+          <input type="text" id="ia-model" list="ia-models" autocomplete="off">
+          <datalist id="ia-models"></datalist>
+          <label for="ia-key">Clave de API</label>
+          <input type="password" id="ia-key" autocomplete="off" placeholder="Se guarda solo en este navegador">
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="ia-remember"> Recordar la clave en este navegador</label>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <button class="btn btn-sm" type="button" id="btn-ia-test"><i class="ph ph-plugs-connected"></i>Probar conexión</button>
+          <p class="hint" id="ia-test-out" aria-live="polite"></p>
+        </div>
+        <p class="hint">La clave viaja solo al proveedor que elijas, directamente desde tu navegador. Sin «Recordar», se borra al cerrar la pestaña.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Lectura y explicación</legend>
+        <div class="frm">
+          <label for="sel-voice-es">Voz en castellano</label>
+          <select id="sel-voice-es"></select>
+          <label for="set-size">Tamaño del texto</label>
+          <input type="range" id="set-size" min="15" max="26" step="1" value="19">
+          <label for="set-hover">Al señalar una palabra</label>
+          <select id="set-hover">
+            <option value="pop">Abrir un cuadro emergente junto a la palabra</option>
+            <option value="dlg">Explicarla en el cuadro de traducción</option>
+            <option value="off">No hacer nada</option>
+          </select>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="set-auto" checked> Traducir automáticamente al leer</label>
+          <label><input type="checkbox" id="set-scroll" checked> Seguir la lectura con el desplazamiento</label>
+          <label><input type="checkbox" id="set-kw" checked> Subrayar las palabras clave de cada párrafo</label>
+          <label><input type="checkbox" id="set-dict" checked> Consultar diccionarios en línea al buscar palabras (Google, MyMemory, Free Dictionary y Wiktionary)</label>
+          <label><input type="checkbox" id="set-dlg" checked> Abrir el cuadro de traducción al leer</label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn btn-primary" type="button" id="btn-set-save"><i class="ph ph-check"></i>Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Atajos -->
+<dialog class="modal" id="dlg-keys" aria-labelledby="keys-h">
+  <div class="dlg-head"><h3 id="keys-h">Atajos de teclado</h3><button class="btn btn-quiet btn-icon" type="button" data-close aria-label="Cerrar"><i class="ph ph-x"></i></button></div>
+  <div class="dlg-body">
+    <ul class="keys">
+      <li>Reproducir o pausar</li><li><kbd>Espacio</kbd></li>
+      <li>Párrafo anterior o siguiente</li><li><kbd>←</kbd> <kbd>→</kbd></li>
+      <li>Mostrar u ocultar la traducción</li><li><kbd>T</kbd></li>
+      <li>Escuchar la traducción del párrafo</li><li><kbd>E</kbd></li>
+      <li>Cambiar de vista</li><li><kbd>V</kbd></li>
+      <li>Subrayar o quitar las palabras clave</li><li><kbd>K</kbd></li>
+      <li>Explicar una palabra</li><li>Señalarla o doble clic</li>
+      <li>Abrir un PDF</li><li><kbd>Ctrl</kbd> + <kbd>O</kbd></li>
+      <li>Ajustes</li><li><kbd>Alt</kbd> + <kbd>S</kbd></li>
+      <li>Esta lista</li><li><kbd>?</kbd></li>
+    </ul>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="js/datos-linguisticos.js" defer></script>
+<script src="js/pronunciacion.js" defer></script>
+<script src="js/lector.js" defer></script>
+</body>
+</html>
